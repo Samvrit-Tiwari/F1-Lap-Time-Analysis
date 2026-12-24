@@ -42,7 +42,7 @@ You can analyze any other F1 session supported by OpenF1 by changing the paramet
 ```python
 if __name__ == '__main__':
     # Arguments: (year, country_code, session_name)
-    session = lap_time_analysis(2026, "UAE", "Race")
+    session = LapTimeAnalysis(2026, "UAE", "Race")
     session.init_session_data()
     session.race_highlights()
 ```
@@ -61,7 +61,7 @@ Avg lap time for Lando NORRIS was 88.319s
 Fastest Lap in the entire race was made by Max VERSTAPPEN in 85.637s on his 48th lap.
 ```
 
-## Class Overview (`lap_time_analysis`)
+## Class Overview (`LapTimeAnalysis`)
 
 | Method | Description |
 | :--- | :--- |

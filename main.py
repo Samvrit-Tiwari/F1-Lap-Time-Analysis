@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 
 
-class lap_time_analysis:
+class LapTimeAnalysis:
     def __init__(self, year:int, country_code:str, session_name:str): 
         self.session_id = None
         self.lap_data = None
@@ -43,7 +43,6 @@ class lap_time_analysis:
         self.driver_data = driver_name_mapping
 
     def drive_lap_time_mapping(self):
-        self.lap_data['lap_duration'][0]
         driver_timing_mapping = {}
 
         for i in range(len(self.lap_data['lap_number'])):
@@ -92,7 +91,7 @@ class lap_time_analysis:
     
 
 if __name__ == '__main__':
-    session = lap_time_analysis(2026, "UAE", "Race")
+    session = LapTimeAnalysis(2026, "UAE", "Race")
     session.init_session_data()
     session.race_highlights()
 
