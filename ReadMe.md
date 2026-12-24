@@ -23,7 +23,7 @@ A lightweight Python script that fetches Formula 1 session data from the [OpenF1
 2. Install the required dependencies:
 
 ```bash
-pip install pandas numpy
+pip install -r requirements.txt
 ```
 
 ## Usage
@@ -31,10 +31,9 @@ pip install pandas numpy
 Run the script directly to analyze the default session configured in the `__main__` block (currently set to the 2026 UAE Race):
 
 ```bash
-python lap_time_analysis.py
+python main.py
 ```
 
-*(Replace `lap_time_analysis.py` with your actual filename.)*
 
 ### Customizing the Session
 
@@ -58,8 +57,6 @@ Avg lap time for Max VERSTAPPEN was 88.142s
 Driver Name: Lando NORRIS
 Fastest Lap Time was 85.812s in the lap number 51
 Avg lap time for Lando NORRIS was 88.319s
-
-...
 
 Fastest Lap in the entire race was made by Max VERSTAPPEN in 85.637s on his 48th lap.
 ```
@@ -87,7 +84,6 @@ Data is sourced from the public [OpenF1 API](https://api.openf1.org/v1/):
 ## Known Limitations / Future Improvements
 
 - **Null/NaN values:** Out-laps, safety car laps, or DNFs with missing `lap_duration` values may affect `min()` or `mean()` calculations (or raise errors if uncleaned).
-- **Ordinal suffixes:** Lap numbers ending in `11`, `12`, or `13` currently display as `11st`, `12nd`, `13rd` instead of `11th`, `12th`, `13th`.
 - **URL encoding:** Session names containing spaces (e.g., `"Practice 1"`) need to be URL-encoded before being passed to `urlopen`.
 - **Error handling:** Adding checks for empty API responses or network timeouts would make the script more robust.
 
