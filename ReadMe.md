@@ -37,7 +37,7 @@ python main.py
 
 ### Customizing the Session
 
-You can analyze any other F1 session supported by OpenF1 by changing the parameters passed to `lap_time_analysis`:
+You can analyze any other F1 session supported by OpenF1 by changing the parameters passed to `LapTimeAnalysis`:
 
 ```python
 if __name__ == '__main__':

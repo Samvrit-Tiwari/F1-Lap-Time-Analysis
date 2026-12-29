@@ -82,9 +82,9 @@ class LapTimeAnalysis:
                     fastest_driver = self.get_driver_name(i)
                     lap_number = self.lap_data[i].index(min(self.lap_data[i]))+1
 
-            if (int(str(lap_number)[-1]) == 1) and int(str(lap_number)[-2]) != 1: extension = "st"
-            elif (int(str(lap_number)[-1]) == 2) and (int(str(lap_number)[-2]) != 1): extension = "nd"
-            elif (int(str(lap_number)[-1]) == 3) and (int(str(lap_number)[-2]) != 1): extension = "rd"
+            if (int(str(lap_number)[-1]) == 1) and lap_number < 15: extension = "st"
+            elif (int(str(lap_number)[-1]) == 2) and lap_number < 15: extension = "nd"
+            elif (int(str(lap_number)[-1]) == 3) and lap_number < 15: extension = "rd"
 
             print(f"Fastest Lap in the entire race was made by {fastest_driver} in {fastest_time}s on his {lap_number}{extension} lap.")
 
