@@ -71,14 +71,14 @@ class LapTimeAnalysis:
                 Path(f"./{self.year}-{self.country_code}-{self.session_name}/lap_data.pkl"),
                 Path(f"./{self.year}-{self.country_code}-{self.session_name}/driver_data.pkl")
             )
-            if not data_path[0].is_file():
+
+            if (not data_path[0].is_file()) and (not data_path[1].is_file()):
                 self.load_session_id()
                 self.load_lap_data()
                 self.load_driver_data()
                 self.store_race_data()
 
             else:
-                self.load_session_id()
                 self.lap_data = pd.read_pickle(data_path[0])
                 self.driver_data = pd.read_pickle(data_path[1])
 
@@ -92,8 +92,6 @@ class LapTimeAnalysis:
             lap_number = fastest_driver['lap_number'].to_list()[0]
             duration = fastest_driver['lap_duration'].to_list()[0]
             extension = "th"
-            
-
 
             for i in unq_driver_numbs:
                 driver = session.lap_data[(session.lap_data['driver_number'] == i)]
