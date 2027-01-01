@@ -1,12 +1,9 @@
 from urllib.request import urlopen
+from urllib.parse import urlencode
 import json
 import pandas as pd
-import numpy as np
-
-
-def add(a: int, b: int):
-    return a+b
-
+import os
+from pathlib import Path
 
 
 class LapTimeAnalysis:
@@ -30,7 +27,8 @@ class LapTimeAnalysis:
             "country_code": self.country_code,
             "session_name": self.session_name
         }
-        URL_session_id = f"https://api.openf1.org/v1/sessions?year={params_session_id['year']}&country_code={params_session_id['country_code']}&session_name={params_session_id['session_name']}"
+        query_string = urlencode(params_session_id)
+        URL_session_id = f"https://api.openf1.org/v1/sessions?{query_string}"
 
         self.session_id = json.loads(urlopen(URL_session_id).read().decode('utf-8'))[0]['session_key']  
 
@@ -43,8 +41,9 @@ class LapTimeAnalysis:
         params_lap_data = {
                     "session_key": self.session_id
                 }
-        URL_lap_data = f"https://api.openf1.org/v1/laps?session_key={params_lap_data['session_key']}"
-        self.lap_data = pd.DataFrame(json.loads(urlopen(URL_lap_data).read().decode('utf-8')))
+        query_string = urlencode(params_lap_data)
+        URL_lap_data = f"https://api.openf1.org/v1/laps?{query_string}"
+        self.lap_data = pd.DataFrame(json.loads(urlopen(URL_lap_data).read().decode('utf-8'))).dropna(subset=['lap_duration'])
 
     def load_driver_data(self):
         """
@@ -52,87 +51,72 @@ class LapTimeAnalysis:
         """
         self.driver_data = pd.DataFrame(json.loads(urlopen(f'https://api.openf1.org/v1/drivers?session_key={self.session_id}').read().decode('utf-8')))
 
-    def driver_name_mapping(self):
-        """
-            This method returns a dictionary named "driver_name_mapping" with keys as driver number
-        """
+    def store_race_data(self):
+        folder_name = f"{self.year}-{self.country_code}-{self.session_name}"
+        filename = ("lap_data.pkl", "driver_data.pkl")
+        os.makedirs(folder_name, exist_ok=True) # Ensure the folder exists so Python doesn't throw a FileNotFoundError
 
-        driver_name_mapping = {}
-
-        for i in self.lap_data['driver_number'].unique():
-            driver_name_mapping[int(i)] = self.driver_data[self.driver_data['driver_number'] == int(i)]['full_name']
-
-        self.driver_data = driver_name_mapping
-
-    def drive_lap_time_mapping(self):
-        """
-            Converts self.lap_data variable by converting it into a dictionary 
-            Returns:
-                { 
-                    driver_number : Array of time of all the laps 
-                } 
-        """
-        driver_timing_mapping = {}
-
-        for i in range(len(self.lap_data['lap_number'])):
-            if np.isnan(self.lap_data['lap_duration'][i]): continue # Removes all the nan value.
+        self.lap_data.to_pickle(f"{folder_name}/{filename[0]}")
+        self.driver_data.to_pickle(f"{folder_name}/{filename[1]}")
 
 
-            # Checks if the driver's record is present in the dict or not, and appends it's lap time data into it.
-            if int(self.lap_data['driver_number'][i]) in driver_timing_mapping:
-                driver_timing_mapping[int(self.lap_data['driver_number'][i])].append(float(self.lap_data['lap_duration'][i]))
-
-            else:
-                driver_timing_mapping[int(self.lap_data['driver_number'][i])] = [float(self.lap_data['lap_duration'][i])]
-
-        self.lap_data = driver_timing_mapping
 
     def init_session_data(self):
-        """
-            Does all the data processesing by putting all the method functions in the right sequence.
-            Returns:
-                None
-        """
-        self.load_session_id()
-        self.load_lap_data()
-        self.load_driver_data()
-        self.driver_name_mapping()
-        self.drive_lap_time_mapping()
+            """
+                Does all the data processesing by putting all the method functions in the right sequence.
+                Returns:
+                    None
+            """
+            data_path = (
+                Path(f"./{self.year}-{self.country_code}-{self.session_name}/lap_data.pkl"),
+                Path(f"./{self.year}-{self.country_code}-{self.session_name}/driver_data.pkl")
+            )
+            if not data_path[0].is_file():
+                self.load_session_id()
+                self.load_lap_data()
+                self.load_driver_data()
+                self.store_race_data()
 
-    def get_driver_name(self, driver_number):
-        """
-            Takes in driver number and returns driver name.
-            Arguments:
-                driver_number: Driver Number
-
-            Returns:
-                Driver Name
-        """
-        return (' '.join(self.driver_data[driver_number].to_string().split(' ')[-2:]))
+            else:
+                self.load_session_id()
+                self.lap_data = pd.read_pickle(data_path[0])
+                self.driver_data = pd.read_pickle(data_path[1])
 
     def race_highlights(self, laps=True):
+        session = self
         if laps:
-            fastest_driver = None
-            fastest_time = None
-            lap_number = None
+            unq_driver_numbs = session.lap_data['driver_number'].unique()
+            fastest_driver = session.lap_data[session.lap_data['lap_duration'] == session.lap_data['lap_duration'].min()]
+            fastest_driver_num = fastest_driver['driver_number'].to_list()[0]
+            fastest_driver_name = session.driver_data[session.driver_data['driver_number'] == fastest_driver_num]['full_name'].to_list()[0]
+            lap_number = fastest_driver['lap_number'].to_list()[0]
+            duration = fastest_driver['lap_duration'].to_list()[0]
             extension = "th"
+            
 
-            for i in self.lap_data:
-                print(f"Driver Name: {self.get_driver_name(i)}")
-                print(f"Fastest Lap Time was {min(self.lap_data[i])}s in the lap number {self.lap_data[i].index(min(self.lap_data[i]))+1}")
-                print(f"Avg lap time for {self.get_driver_name(i)} was {float(np.array(self.lap_data[i]).mean())}s")
+
+            for i in unq_driver_numbs:
+                driver = session.lap_data[(session.lap_data['driver_number'] == i)]
+                full_name = session.driver_data[session.driver_data['driver_number'] == i]['full_name'].to_list()[0]
+                team_name = session.driver_data[session.driver_data['driver_number'] == i]['team_name'].to_list()[0]
+                fastest_lap = (
+                    driver[driver['lap_duration'] == driver['lap_duration'].min()]['lap_duration'].to_list()[0], 
+                    driver[driver['lap_duration'] == driver['lap_duration'].min()]['lap_number'].to_list()[0]
+                )
+                avg_lap = driver['lap_duration'].mean()
+
+                print(f'Driver: {full_name} ({team_name})')
+                print(f'Fastest lap time is {fastest_lap[0]:.3f}s in lap number {fastest_lap[1]}')
+                print(f'Average lap time is {avg_lap:.3f} sec')
                 print()
 
-                if (fastest_time is None) or (fastest_time > min(self.lap_data[i])):
-                    fastest_time = min(self.lap_data[i])
-                    fastest_driver = self.get_driver_name(i)
-                    lap_number = self.lap_data[i].index(min(self.lap_data[i]))+1
 
             if (int(str(lap_number)[-1]) == 1) and (lap_number%100 != 11): extension = "st"
             elif (int(str(lap_number)[-1]) == 2) and (lap_number%100 != 12): extension = "nd"
             elif (int(str(lap_number)[-1]) == 3) and (lap_number%100 != 13): extension = "rd"
 
-            print(f"Fastest Lap in the entire race was made by {fastest_driver} in {fastest_time}s on his {lap_number}{extension} lap.")
+
+            print(f"\nFastest lap of the entire session was achieved by {fastest_driver_name} in {lap_number}{extension} lap in just {duration} seconds. ")
 
     
 
