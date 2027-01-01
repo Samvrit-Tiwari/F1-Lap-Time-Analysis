@@ -52,12 +52,12 @@ class LapTimeAnalysis:
         self.driver_data = pd.DataFrame(json.loads(urlopen(f'https://api.openf1.org/v1/drivers?session_key={self.session_id}').read().decode('utf-8')))
 
     def store_race_data(self):
-        folder_name = f"{self.year}-{self.country_code}-{self.session_name}"
-        filename = ("lap_data.pkl", "driver_data.pkl")
+        folder_name = f"data/{self.year}-{self.country_code}-{self.session_name}"
+        filename = ("lap_data.json", "driver_data.json")
         os.makedirs(folder_name, exist_ok=True) # Ensure the folder exists so Python doesn't throw a FileNotFoundError
 
-        self.lap_data.to_pickle(f"{folder_name}/{filename[0]}")
-        self.driver_data.to_pickle(f"{folder_name}/{filename[1]}")
+        self.lap_data.to_json(f"{folder_name}/{filename[0]}")
+        self.driver_data.to_json(f"{folder_name}/{filename[1]}")
 
 
 
@@ -68,19 +68,19 @@ class LapTimeAnalysis:
                     None
             """
             data_path = (
-                Path(f"./{self.year}-{self.country_code}-{self.session_name}/lap_data.pkl"),
-                Path(f"./{self.year}-{self.country_code}-{self.session_name}/driver_data.pkl")
+                Path(f"./data/{self.year}-{self.country_code}-{self.session_name}/lap_data.json"),
+                Path(f"./data/{self.year}-{self.country_code}-{self.session_name}/driver_data.json")
             )
 
-            if (not data_path[0].is_file()) and (not data_path[1].is_file()):
+            if not (data_path[0].is_file() and data_path[1].is_file()):
                 self.load_session_id()
                 self.load_lap_data()
                 self.load_driver_data()
                 self.store_race_data()
 
             else:
-                self.lap_data = pd.read_pickle(data_path[0])
-                self.driver_data = pd.read_pickle(data_path[1])
+                self.lap_data = pd.read_json(data_path[0])
+                self.driver_data = pd.read_json(data_path[1])
 
     def race_highlights(self, laps=True):
         session = self
