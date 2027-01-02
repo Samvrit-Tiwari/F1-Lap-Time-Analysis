@@ -60,6 +60,15 @@ class LapTimeAnalysis:
         self.driver_data.to_json(f"{folder_name}/{filename[1]}")
 
 
+    def ordinal(self, lap_number):
+        extension = "th"            
+        if (int(str(lap_number)[-1]) == 1) and (lap_number%100 != 11): extension = "st"
+        elif (int(str(lap_number)[-1]) == 2) and (lap_number%100 != 12): extension = "nd"
+        elif (int(str(lap_number)[-1]) == 3) and (lap_number%100 != 13): extension = "rd"
+
+        return f"{lap_number}{extension}"
+
+
 
     def init_session_data(self):
             """
@@ -91,7 +100,6 @@ class LapTimeAnalysis:
             fastest_driver_name = session.driver_data[session.driver_data['driver_number'] == fastest_driver_num]['full_name'].to_list()[0]
             lap_number = fastest_driver['lap_number'].to_list()[0]
             duration = fastest_driver['lap_duration'].to_list()[0]
-            extension = "th"
 
             for i in unq_driver_numbs:
                 driver = session.lap_data[(session.lap_data['driver_number'] == i)]
@@ -109,12 +117,8 @@ class LapTimeAnalysis:
                 print()
 
 
-            if (int(str(lap_number)[-1]) == 1) and (lap_number%100 != 11): extension = "st"
-            elif (int(str(lap_number)[-1]) == 2) and (lap_number%100 != 12): extension = "nd"
-            elif (int(str(lap_number)[-1]) == 3) and (lap_number%100 != 13): extension = "rd"
 
-
-            print(f"\nFastest lap of the entire session was achieved by {fastest_driver_name} in {lap_number}{extension} lap in just {duration} seconds. ")
+            print(f"\nFastest lap of the entire session was achieved by {fastest_driver_name} in {self.ordinal(lap_number)} lap in just {duration} seconds. ")
 
     
 
